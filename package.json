@@ -1,0 +1,67 @@
+{
+  "name": "ghostline",
+  "displayName": "Ghostline",
+  "description": "Inline code completions from Claude, through your local Claude Code login.",
+  "version": "0.2.0",
+  "publisher": "local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.99.0"
+  },
+  "categories": ["Programming Languages", "Other"],
+  "main": "./out/src/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "ghostline.menu", "title": "Ghostline: Options" },
+      { "command": "ghostline.toggle", "title": "Ghostline: Turn On/Off" },
+      { "command": "ghostline.restart", "title": "Ghostline: Restart" },
+      { "command": "ghostline.showLog", "title": "Ghostline: Show Log" },
+      { "command": "ghostline.showOverview", "title": "Ghostline: Show Project Overview" }
+    ],
+    "configuration": {
+      "title": "Ghostline",
+      "properties": {
+        "ghostline.enabled": { "type": "boolean", "default": true, "description": "Show inline completions from Claude." },
+        "ghostline.model": { "type": "string", "default": "haiku", "description": "Model alias or ID passed to `claude --model` (haiku, sonnet, ...). Haiku is the fastest." },
+        "ghostline.claudePath": { "type": "string", "default": "", "description": "Path to the claude binary. Empty: look in the usual install locations, then PATH." },
+        "ghostline.debounceMs": { "type": "number", "default": 150, "minimum": 0, "description": "Wait this long after you stop typing before asking for a completion." },
+        "ghostline.restartAfter": { "type": "number", "default": 10, "minimum": 1, "description": "Start a fresh Claude session after this many completions, so the conversation stays small." },
+        "ghostline.timeoutMs": { "type": "number", "default": 15000, "minimum": 2000, "description": "Give up on a completion after this long." },
+        "ghostline.prefixLines": { "type": "number", "default": 80, "minimum": 1, "description": "Lines before the cursor to send." },
+        "ghostline.suffixLines": { "type": "number", "default": 20, "minimum": 0, "description": "Lines after the cursor to send." },
+        "ghostline.relatedFiles": { "type": "number", "default": 4, "minimum": 0, "description": "Most pieces of code from other files to send with each request: where the names near the cursor are defined, parts of imported files, and similar open files. 0 turns it off." },
+        "ghostline.projectContext": { "type": "boolean", "default": true, "description": "Tell Claude about the open folder: its dependencies and the names each code file defines, and look up the code behind the names near the cursor. See \"Ghostline: Show Project Overview\"." },
+        "ghostline.recentEdits": { "type": "number", "default": 3, "minimum": 0, "description": "Send this many of your most recent edits (before and after) with each request. 0 turns it off." },
+        "ghostline.exclude": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["**/.env*", "**/*.pem", "**/*.key", "**/*.p12", "**/id_rsa*", "**/*secret*", "**/*credential*"],
+          "description": "Files (globs relative to the workspace) that Ghostline never reads or sends to Claude, and where it stays quiet."
+        },
+        "ghostline.disabledLanguages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["plaintext", "markdown", "scminput", "log", "Log"],
+          "description": "Language IDs where Ghostline stays quiet."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "watch": "tsc -p . -w",
+    "test": "tsc -p . && node --test out/test/*.test.js",
+    "test:live": "tsc -p . && GHOSTLINE_LIVE=1 node --test out/test/session.live.test.js",
+    "test:e2e": "tsc -p . && node out/test/e2e/run.js",
+    "package": "tsc -p . && vsce package --no-dependencies --skip-license --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "~1.99.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^6.0.3"
+  }
+}
